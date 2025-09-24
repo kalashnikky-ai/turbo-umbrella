@@ -1,0 +1,490 @@
+<!DOCTYPE html>
+<html lang="no">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Lær å lese klokka!</title>
+    <style>
+        body {
+            font-family: 'Comic Sans MS', cursive;
+            background: linear-gradient(135deg, #87CEEB, #98FB98);
+            margin: 0;
+            padding: 20px;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .game-container {
+            background: white;
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            text-align: center;
+            max-width: 600px;
+            width: 100%;
+        }
+
+        h1 {
+            color: #4169E1;
+            font-size: 2.5em;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.1);
+        }
+
+        .level-info {
+            background: #FFE4B5;
+            padding: 10px;
+            border-radius: 15px;
+            margin: 20px 0;
+            font-size: 1.2em;
+            color: #8B4513;
+        }
+
+        .clock {
+            width: 250px;
+            height: 250px;
+            border: 8px solid #4169E1;
+            border-radius: 50%;
+            margin: 30px auto;
+            position: relative;
+            background: white;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+        }
+
+        .clock-face {
+            width: 100%;
+            height: 100%;
+            position: relative;
+        }
+
+        .number {
+            position: absolute;
+            font-size: 1.5em;
+            font-weight: bold;
+            color: #4169E1;
+            width: 30px;
+            height: 30px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transform: translate(-50%, -50%);
+        }
+
+        .hand {
+            position: absolute;
+            background: #333;
+            transform-origin: bottom center;
+            left: 50%;
+            bottom: 50%;
+            margin-left: -2px;
+        }
+
+        .hour-hand {
+            width: 4px;
+            height: 60px;
+            background: #FF4500;
+        }
+
+        .minute-hand {
+            width: 2px;
+            height: 80px;
+            margin-left: -1px;
+            background: #32CD32;
+        }
+
+        .center-dot {
+            width: 12px;
+            height: 12px;
+            background: #333;
+            border-radius: 50%;
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            z-index: 10;
+        }
+
+        .question {
+            font-size: 1.5em;
+            color: #4169E1;
+            margin: 20px 0;
+            font-weight: bold;
+        }
+
+        .answer-buttons {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            justify-content: center;
+            margin: 20px 0;
+        }
+
+        .answer-btn {
+            padding: 15px 25px;
+            font-size: 1.1em;
+            border: 3px solid #4169E1;
+            border-radius: 15px;
+            background: #E6F3FF;
+            color: #4169E1;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-family: inherit;
+            white-space: pre-line;
+            text-align: center;
+            line-height: 1.3;
+            min-height: 70px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .answer-btn:hover {
+            background: #4169E1;
+            color: white;
+            transform: scale(1.05);
+        }
+
+        .feedback {
+            font-size: 1.5em;
+            margin: 20px 0;
+            min-height: 50px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .score {
+            background: #98FB98;
+            padding: 15px;
+            border-radius: 15px;
+            margin: 20px 0;
+            font-size: 1.3em;
+            color: #006400;
+        }
+
+        .next-btn {
+            padding: 15px 30px;
+            font-size: 1.3em;
+            background: #FFD700;
+            color: #8B4513;
+            border: none;
+            border-radius: 15px;
+            cursor: pointer;
+            font-family: inherit;
+            font-weight: bold;
+            transition: all 0.3s ease;
+        }
+
+        .next-btn:hover {
+            background: #FFA500;
+            transform: scale(1.05);
+        }
+
+        .celebration {
+            font-size: 2em;
+            color: #FF69B4;
+            animation: bounce 1s ease-in-out;
+        }
+
+        @keyframes bounce {
+            0%, 20%, 60%, 100% { transform: translateY(0); }
+            40% { transform: translateY(-20px); }
+            80% { transform: translateY(-10px); }
+        }
+
+        .instructions {
+            background: #F0F8FF;
+            padding: 15px;
+            border-radius: 15px;
+            margin: 20px 0;
+            color: #4169E1;
+            border: 2px dashed #87CEEB;
+        }
+
+        /* Konfetti */
+        .confetti {
+            position: fixed;
+            width: 10px;
+            height: 10px;
+            background: red;
+            top: -10px;
+            animation: fall linear forwards;
+            z-index: 999;
+        }
+        @keyframes fall {
+            to { transform: translateY(100vh) rotate(720deg); }
+        }
+
+        /* Ballonger */
+        .balloon {
+            position: fixed;
+            bottom: -150px;
+            width: 60px;
+            height: 80px;
+            border-radius: 50%;
+            background: pink;
+            animation: rise 8s linear forwards;
+            z-index: 998;
+        }
+        @keyframes rise {
+            to { transform: translateY(-120vh); }
+        }
+
+        /* Dansende enhjørninger */
+        .unicorn {
+            position: fixed;
+            bottom: 20px;
+            font-size: 3rem;
+            animation: dance 2s infinite alternate;
+            z-index: 1000;
+        }
+        @keyframes dance {
+            from { transform: translateX(0) rotate(-10deg); }
+            to { transform: translateX(20px) rotate(10deg); }
+        }
+    </style>
+</head>
+<body>
+    <div class="game-container">
+        <h1>🕐 Lær å lese klokka! 🕐</h1>
+        
+        <div class="level-info">
+            <span id="level-text">Nivå 1: Hele timer</span>
+        </div>
+
+        <div class="instructions" id="instructions">
+            Klikk på riktig tid som klokka viser!
+        </div>
+
+        <div class="clock">
+            <div class="clock-face">
+                <div class="number" style="top: 8%; left: 50%;">12</div>
+                <div class="number" style="top: 15%; left: 75%;">1</div>
+                <div class="number" style="top: 30%; left: 93%;">2</div>
+                <div class="number" style="top: 50%; left: 97%;">3</div>
+                <div class="number" style="top: 70%; left: 93%;">4</div>
+                <div class="number" style="top: 85%; left: 75%;">5</div>
+                <div class="number" style="top: 92%; left: 50%;">6</div>
+                <div class="number" style="top: 85%; left: 25%;">7</div>
+                <div class="number" style="top: 70%; left: 7%;">8</div>
+                <div class="number" style="top: 50%; left: 3%;">9</div>
+                <div class="number" style="top: 30%; left: 7%;">10</div>
+                <div class="number" style="top: 15%; left: 25%;">11</div>
+                <div class="hand hour-hand" id="hour-hand"></div>
+                <div class="hand minute-hand" id="minute-hand"></div>
+                <div class="center-dot"></div>
+            </div>
+        </div>
+
+        <div class="question" id="question">Hvor mye er klokka?</div>
+        <div class="answer-buttons" id="answer-buttons"></div>
+        <div class="feedback" id="feedback"></div>
+        <div class="score" id="score">Poeng: 0 / 0</div>
+        <div class="score" id="highscore">Highscore: 0</div>
+        <button class="next-btn" id="next-btn">Neste</button>
+    </div>
+
+    <audio id="sound-correct" src="https://actions.google.com/sounds/v1/crowds/applause.ogg"></audio>
+    <audio id="sound-wrong" src="https://actions.google.com/sounds/v1/cartoon/wood_plank_flicks.ogg"></audio>
+
+    <script>
+        const hourNames = {
+            1: "ett", 2: "to", 3: "tre", 4: "fire", 5: "fem", 6: "seks",
+            7: "syv", 8: "åtte", 9: "ni", 10: "ti", 11: "elleve", 12: "tolv"
+        };
+
+        const levels = {
+            1: [0, 30],
+            2: [0, 15, 30, 45],
+            3: [0, 15, 20, 30, 40, 45],
+            4: [0, 5, 10, 15, 20, 25, 30, 35, 40, 45, 50, 55]
+        };
+
+        function shuffleArray(array) {
+            for (let i = array.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [array[i], array[j]] = [array[j], array[i]];
+            }
+            return array;
+        }
+
+        function timeToNorwegianText(hour, minute) {
+            if (minute === 0) return `klokka ${hourNames[hour]}`;
+            if (minute === 15) return `kvart over ${hourNames[hour]}`;
+            if (minute === 30) return `halv ${hourNames[hour === 12 ? 1 : hour + 1]}`;
+            if (minute === 45) return `kvart på ${hourNames[hour === 12 ? 1 : hour + 1]}`;
+            if (minute < 30) return `${minute} over ${hourNames[hour]}`;
+            return `${60 - minute} på ${hourNames[hour === 12 ? 1 : hour + 1]}`;
+        }
+
+        function formatTime(hour, minute) {
+            return `${hour.toString().padStart(2, "0")}:${minute.toString().padStart(2, "0")}`;
+        }
+
+        let currentScore = 0;
+        let totalQuestions = 0;
+        let currentLevel = 1;
+        let correctStreak = 0;
+        let highscore = localStorage.getItem("highscore") || 0;
+
+        document.getElementById("highscore").textContent = `Highscore: ${highscore}`;
+
+        function generateClockFace() {
+            const hour = Math.floor(Math.random() * 12) + 1;
+            const minuteOptions = levels[currentLevel];
+            const minute = minuteOptions[Math.floor(Math.random() * minuteOptions.length)];
+
+            const hourAngle = 30 * hour + 0.5 * minute;
+            const minuteAngle = 6 * minute;
+            document.getElementById('hour-hand').style.transform = `rotate(${hourAngle}deg)`;
+            document.getElementById('minute-hand').style.transform = `rotate(${minuteAngle}deg)`;
+
+            return {
+                hour,
+                minute,
+                text: timeToNorwegianText(hour, minute),
+                display: formatTime(hour, minute)
+            };
+        }
+
+        function generateWrongAnswers(correctHour, correctMinute) {
+            const wrongAnswers = [];
+            const minuteOptions = levels[currentLevel];
+            while (wrongAnswers.length < 3) {
+                let wrongHour = ((correctHour + Math.floor(Math.random() * 11) + 1 - 1) % 12) + 1;
+                let wrongMinute = minuteOptions[Math.floor(Math.random() * minuteOptions.length)];
+                if (wrongHour !== correctHour || wrongMinute !== correctMinute) {
+                    const wrongText = timeToNorwegianText(wrongHour, wrongMinute);
+                    const wrongDisplay = formatTime(wrongHour, wrongMinute);
+                    const answer = `${wrongText} (${wrongDisplay})`;
+                    if (!wrongAnswers.includes(answer)) wrongAnswers.push(answer);
+                }
+            }
+            return wrongAnswers;
+        }
+
+        function showEndScreen() {
+            document.querySelector(".game-container").innerHTML = `
+                <h1 style="font-size:3rem; color:#4CAF50;">🎉🎉 Gratulerer Ellinor! 🎉🎉</h1>
+                <p style="font-size:1.5rem;">Du har mestret ALLE nivåene og er nå en ekte klokkemester! 🕒👑</p>
+                <p style="font-size:1.2rem;">Poengsum: ${currentScore}</p>
+                <p style="font-size:1.2rem;">Highscore: ${highscore}</p>
+                <button id="restart-btn" class="next-btn">🔄 Spill igjen</button>
+            `;
+
+            const endSound = document.createElement("audio");
+            endSound.src = "https://actions.google.com/sounds/v1/crowds/applause_long.ogg";
+            endSound.play();
+
+            for (let i = 0; i < 50; i++) {
+                const confetti = document.createElement("div");
+                confetti.className = "confetti";
+                confetti.style.left = Math.random() * 100 + "vw";
+                confetti.style.backgroundColor = `hsl(${Math.random() * 360}, 100%, 50%)`;
+                confetti.style.animationDuration = 2 + Math.random() * 3 + "s";
+                document.body.appendChild(confetti);
+                setTimeout(() => confetti.remove(), 5000);
+            }
+
+            for (let i = 0; i < 6; i++) {
+                const balloon = document.createElement("div");
+                balloon.className = "balloon";
+                balloon.style.left = Math.random() * 90 + "vw";
+                balloon.style.backgroundColor = `hsl(${Math.random() * 360}, 70%, 60%)`;
+                balloon.style.animationDuration = 5 + Math.random() * 4 + "s";
+                document.body.appendChild(balloon);
+                setTimeout(() => balloon.remove(), 9000);
+            }
+
+            for (let i = 0; i < 3; i++) {
+                const unicorn = document.createElement("div");
+                unicorn.className = "unicorn";
+                unicorn.style.left = (20 + i * 25) + "vw";
+                unicorn.textContent = "🦄";
+                document.body.appendChild(unicorn);
+            }
+
+            document.getElementById("restart-btn").addEventListener("click", () => {
+                location.reload();
+            });
+        }
+
+        function nextLevel() {
+            const clockData = generateClockFace();
+            totalQuestions++;
+
+            const correctAnswer = `${clockData.text} (${clockData.display})`;
+            const wrongAnswers = generateWrongAnswers(clockData.hour, clockData.minute);
+            const answerOptions = shuffleArray([correctAnswer, ...wrongAnswers]);
+
+            document.getElementById('level-text').textContent = `Nivå ${currentLevel}`;
+            document.getElementById('question').textContent = "Hva er klokka?";
+            document.getElementById('answer-buttons').innerHTML = '';
+
+            answerOptions.forEach(answer => {
+                const button = document.createElement('button');
+                button.classList.add('answer-btn');
+                button.textContent = answer;
+                button.onclick = () => checkAnswer(answer, correctAnswer);
+                document.getElementById('answer-buttons').appendChild(button);
+            });
+
+            document.getElementById('score').textContent = `Poeng: ${currentScore} / ${totalQuestions}`;
+        }
+
+        function checkAnswer(answer, correctAnswer) {
+            const feedbackElement = document.getElementById('feedback');
+            const soundCorrect = document.getElementById("sound-correct");
+            const soundWrong = document.getElementById("sound-wrong");
+
+            if (answer === correctAnswer) {
+                const messages = [
+                    "Fantastisk, Ellinor! 🎉👏 Du er en klokkemester! 🌟",
+                    "Bravo Ellinor! 🥳 Klokka har aldri sett bedre ut!",
+                    "Superklokke-leser, Ellinor! 🌈✨"
+                ];
+                feedbackElement.textContent = messages[Math.floor(Math.random() * messages.length)];
+                feedbackElement.classList.add('celebration');
+                soundCorrect.play();
+                currentScore++;
+                correctStreak++;
+
+                if (correctStreak >= 5) {
+                    if (currentLevel < 4) {
+                        currentLevel++;
+                        correctStreak = 0;
+                    } else {
+                        showEndScreen();
+                        return;
+                    }
+                }
+            } else {
+                const messages = [
+                    "Nesten riktig, Ellinor! 💪 Prøv igjen, du klarer det! 🌟",
+                    "Sååå nære, Ellinor! 😅 Ikke gi opp!",
+                    "Bra forsøk, Ellinor! 💖 Neste blir bedre!"
+                ];
+                feedbackElement.textContent = messages[Math.floor(Math.random() * messages.length)];
+                feedbackElement.classList.remove('celebration');
+                soundWrong.play();
+                correctStreak = 0;
+            }
+
+            if (currentScore > highscore) {
+                highscore = currentScore;
+                localStorage.setItem("highscore", highscore);
+                document.getElementById("highscore").textContent = `Highscore: ${highscore}`;
+            }
+
+            document.getElementById('score').textContent = `Poeng: ${currentScore} / ${totalQuestions}`;
+        }
+
+        document.getElementById('next-btn').addEventListener('click', nextLevel);
+
+        nextLevel();
+    </script>
+</body>
+</html>

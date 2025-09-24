@@ -1,0 +1,623 @@
+<!DOCTYPE html>
+<html lang="no">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hun eller Henne? - Norskspill</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
+        body { font-family: 'Inter', sans-serif; }
+        .animate-bounce {
+            animation: bounce 1s infinite;
+        }
+        @keyframes bounce {
+            0%, 20%, 53%, 80%, 100% {
+                animation-timing-function: cubic-bezier(0.215, 0.61, 0.355, 1);
+                transform: translate3d(0, 0, 0);
+            }
+            40%, 43% {
+                animation-timing-function: cubic-bezier(0.755, 0.05, 0.855, 0.06);
+                transform: translate3d(0, -5px, 0);
+            }
+            70% {
+                animation-timing-function: cubic-bezier(0.755, 0.05, 0.855, 0.06);
+                transform: translate3d(0, -3px, 0);
+            }
+            90% {
+                transform: translate3d(0, -1px, 0);
+            }
+        }
+    </style>
+</head>
+<body class="min-h-screen bg-gradient-to-br from-pink-100 to-purple-200">
+    <div class="max-w-4xl mx-auto p-4">
+        <!-- Header -->
+        <div class="text-center mb-8 mt-8">
+            <h1 class="text-4xl font-bold text-purple-800 mb-2 flex items-center justify-center gap-2">
+                ❤️ Hun eller Henne? ✨
+            </h1>
+            <p class="text-lg text-purple-600">Et morsomt norskspill for å lære når du skal bruke 'hun' og 'henne'!</p>
+        </div>
+
+        <!-- Progress -->
+        <div id="progress-container" class="bg-white rounded-xl p-4 mb-6 shadow-lg">
+            <div class="flex justify-between items-center mb-2">
+                <span id="level-title" class="text-sm font-semibold text-gray-600">
+                    Nivå 1: Enkle setninger
+                </span>
+                <span id="question-counter" class="text-sm text-gray-600">
+                    Spørsmål 1 av 38
+                </span>
+            </div>
+            <div class="flex items-center gap-2">
+                <div class="flex-1 bg-gray-200 rounded-full h-2">
+                    <div id="progress-bar" class="bg-gradient-to-r from-pink-400 to-purple-500 h-2 rounded-full transition-all duration-300" style="width: 2.6%"></div>
+                </div>
+                <span id="score-display" class="text-sm font-semibold text-purple-600 flex items-center gap-1">
+                    ⭐ 0
+                </span>
+            </div>
+            <p id="level-description" class="text-sm text-gray-600 mt-1">Velg mellom 'hun' eller 'henne'</p>
+        </div>
+
+        <!-- Question Card -->
+        <div class="bg-white rounded-xl p-8 mb-6 shadow-lg">
+            <div class="text-center mb-8">
+                <p id="question-text" class="text-2xl text-gray-800 leading-relaxed font-medium">
+                    Mamma sa at <span class="inline-block mx-2 px-4 py-2 bg-yellow-200 rounded-lg border-2 border-dashed border-yellow-400 min-w-[80px] text-center">___</span> skulle handle i dag.
+                </p>
+            </div>
+
+            <div id="answer-buttons" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <!-- Knapper blir generert av JavaScript -->
+            </div>
+
+            <div id="result-section" class="text-center space-y-4 hidden">
+                <!-- Resultat blir vist her -->
+            </div>
+        </div>
+
+        <!-- Tips -->
+        <div class="bg-gradient-to-r from-yellow-100 to-orange-100 rounded-xl p-6 shadow-lg">
+            <h3 class="font-bold text-orange-800 mb-3 flex items-center gap-2">
+                ✨ Huskeregel:
+            </h3>
+            <div class="grid md:grid-cols-2 gap-4 text-sm">
+                <div class="bg-white p-3 rounded-lg">
+                    <strong class="text-blue-600">HUN</strong> - den som GJØR noe
+                    <br />
+                    <em class="text-gray-600">Hun spiser is. Hun løper fort.</em>
+                </div>
+                <div class="bg-white p-3 rounded-lg">
+                    <strong class="text-purple-600">HENNE</strong> - den som det skjer noe MED
+                    <br />
+                    <em class="text-gray-600">Jeg ser henne. Gi henne boken.</em>
+                </div>
+            </div>
+        </div>
+
+        <!-- Game Completed Screen -->
+        <div id="game-completed" class="hidden">
+            <div class="text-center">
+                <div class="bg-white rounded-xl p-12 shadow-lg">
+                    <div class="mb-8">
+                        <h1 class="text-5xl font-bold text-purple-800 mb-4">
+                            🎊 GRATULERER! 🎊
+                        </h1>
+                        <div id="performance-emoji" class="text-6xl mb-6">
+                            🥇🌟🎯✨🏆
+                        </div>
+                        <h2 id="performance-text" class="text-2xl font-bold text-gray-800 mb-4">
+                            Eksepsjonelt! Du er en ekte norskekspert! 🏆
+                        </h2>
+                    </div>
+                    
+                    <div class="bg-gradient-to-r from-blue-50 to-purple-50 rounded-xl p-8 mb-8">
+                        <h3 class="text-xl font-bold text-purple-800 mb-4">Din statistikk:</h3>
+                        <div class="grid md:grid-cols-3 gap-6">
+                            <div class="text-center">
+                                <div id="final-score" class="text-3xl font-bold text-green-600">0</div>
+                                <div class="text-gray-600">Riktige svar</div>
+                            </div>
+                            <div class="text-center">
+                                <div class="text-3xl font-bold text-blue-600">38</div>
+                                <div class="text-gray-600">Totale spørsmål</div>
+                            </div>
+                            <div class="text-center">
+                                <div id="final-percentage" class="text-3xl font-bold text-purple-600">0%</div>
+                                <div class="text-gray-600">Resultat</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <button id="restart-button" class="bg-gradient-to-r from-green-400 to-blue-500 hover:from-green-500 hover:to-blue-600 text-white font-bold py-4 px-8 rounded-xl transition-all duration-200 transform hover:scale-105 shadow-lg text-xl flex items-center gap-3 mx-auto">
+                        🔄 Spill fra start
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Game data
+        const levels = {
+            1: {
+                title: "Nivå 1: Enkle setninger",
+                description: "Velg mellom 'hun' eller 'henne'",
+                questions: [
+                    {
+                        sentence: "Mamma sa at ___ skulle handle i dag.",
+                        correct: "hun",
+                        explanation: "Vi bruker 'hun' fordi det er mamma som GJØR noe - hun handler. 'Hun' brukes alltid om den som gjør noe!"
+                    },
+                    {
+                        sentence: "Jeg så ___ på butikken i går.",
+                        correct: "henne",
+                        explanation: "Vi bruker 'henne' fordi det skjer noe MED henne - jeg ser henne. 'Henne' brukes når noe skjer med personen!"
+                    },
+                    {
+                        sentence: "___ elsker å bake kaker på søndager.",
+                        correct: "Hun",
+                        explanation: "Vi bruker 'Hun' fordi det er hun som GJØR noe - hun elsker å bake. Hun er den som gjør handlingen!"
+                    },
+                    {
+                        sentence: "Kan du gi ___ beskjed om møtet?",
+                        correct: "henne",
+                        explanation: "Vi bruker 'henne' fordi det skjer noe MED henne - hun får beskjed. Noen gjør noe til/med henne!"
+                    },
+                    {
+                        sentence: "___ danser som en prinsesse på ballet.",
+                        correct: "Hun",
+                        explanation: "Vi bruker 'Hun' fordi det er hun som GJØR noe - hun danser. Hun utfører handlingen!"
+                    },
+                    {
+                        sentence: "Tante Anna ringte ___ i formiddag.",
+                        correct: "henne",
+                        explanation: "Vi bruker 'henne' fordi det skjer noe MED henne - hun blir ringt til. Noen gjør noe til henne!"
+                    },
+                    {
+                        sentence: "___ leser en spennende bok hver kveld.",
+                        correct: "Hun",
+                        explanation: "Vi bruker 'Hun' fordi det er hun som GJØR noe - hun leser. Hun utfører handlingen!"
+                    }
+                ]
+            },
+            2: {
+                title: "Nivå 2: Litt vanskeligere",
+                description: "Fortsatt ett ord per setning, men mer komplekse setninger",
+                questions: [
+                    {
+                        sentence: "Selv om ___ var trøtt, fortsatte hun å studere til eksamen.",
+                        correct: "hun",
+                        explanation: "Vi bruker 'hun' fordi det er hun som GJØR noe - hun var trøtt. Hun gjør handlingen 'å være trøtt'!"
+                    },
+                    {
+                        sentence: "Læreren spurte ___ om svaret på mattestykket.",
+                        correct: "henne",
+                        explanation: "Vi bruker 'henne' fordi det skjer noe MED henne - læreren spør henne. Noen gjør noe til henne!"
+                    },
+                    {
+                        sentence: "Når ___ smiler, lyser hele rommet opp!",
+                        correct: "hun",
+                        explanation: "Vi bruker 'hun' fordi det er hun som GJØR noe - hun smiler. Hun utfører handlingen!"
+                    },
+                    {
+                        sentence: "Bestemor fortalte ___ hemmeligheten om kakeoppskriften.",
+                        correct: "henne",
+                        explanation: "Vi bruker 'henne' fordi det skjer noe MED henne - hun får høre hemmeligheten. Noen gjør noe til/med henne!"
+                    },
+                    {
+                        sentence: "___ hoppet høyere enn alle de andre på trampolina.",
+                        correct: "Hun",
+                        explanation: "Vi bruker 'Hun' fordi det er hun som GJØR noe - hun hopper. Hun utfører handlingen!"
+                    },
+                    {
+                        sentence: "Venninnen inviterte ___ til bursdagsfesten sin.",
+                        correct: "henne",
+                        explanation: "Vi bruker 'henne' fordi det skjer noe MED henne - hun blir invitert. Noen gjør noe til/med henne!"
+                    },
+                    {
+                        sentence: "Når ___ synger, blir alle stille og lytter.",
+                        correct: "hun",
+                        explanation: "Vi bruker 'hun' fordi det er hun som GJØR noe - hun synger. Hun utfører handlingen!"
+                    },
+                    {
+                        sentence: "Papsen venter på ___ ved skoleporten hver dag.",
+                        correct: "henne",
+                        explanation: "Vi bruker 'henne' fordi det skjer noe MED henne - hun blir ventet på. Noen gjør noe for henne!"
+                    }
+                ]
+            },
+            3: {
+                title: "Nivå 3: Dobbel utfordring!",
+                description: "To ord skal fylles ut i hver setning",
+                questions: [
+                    {
+                        sentence: "Når ___ kommer hjem, skal jeg gi ___ en stor klem.",
+                        correct: "hun, henne",
+                        explanation: "Første ord: 'hun' fordi det er hun som GJØR noe - hun kommer hjem. Andre ord: 'henne' fordi det skjer noe MED henne - hun får en klem!"
+                    },
+                    {
+                        sentence: "___ sa at broren hennes skulle hjelpe ___.",
+                        correct: "Hun, henne",
+                        explanation: "Første ord: 'Hun' fordi det er hun som GJØR noe - hun sier noe. Andre ord: 'henne' fordi det skjer noe MED henne - hun får hjelp!"
+                    },
+                    {
+                        sentence: "Jeg tror ___ liker deg, men du må spørre ___ selv.",
+                        correct: "hun, henne",
+                        explanation: "Første ord: 'hun' fordi det er hun som GJØR noe - hun liker. Andre ord: 'henne' fordi det skjer noe MED henne - du spør henne!"
+                    },
+                    {
+                        sentence: "___ danset så vakkert at alle klappet for ___.",
+                        correct: "Hun, henne",
+                        explanation: "Første ord: 'Hun' fordi det er hun som GJØR noe - hun danser. Andre ord: 'henne' fordi det skjer noe MED henne - folk klapper for henne!"
+                    },
+                    {
+                        sentence: "Siden ___ var snill, ga mamma ___ ekstra godteri.",
+                        correct: "hun, henne",
+                        explanation: "Første ord: 'hun' fordi det er hun som GJØR noe - hun er snill. Andre ord: 'henne' fordi det skjer noe MED henne - hun får godteri!"
+                    },
+                    {
+                        sentence: "Selv om ___ var redd, bestemte ___ seg for å hoppe i utfor.",
+                        correct: "hun, hun",
+                        explanation: "Begge ordene er 'hun' fordi hun GJØR begge handlingene - hun er redd OG hun bestemmer seg. Hun er subjektet i begge deler!"
+                    },
+                    {
+                        sentence: "Vi så ___ løpe så fort at vi måtte rope til ___.",
+                        correct: "henne, henne",
+                        explanation: "Begge ordene er 'henne' fordi det skjer noe MED henne i begge tilfeller - vi ser henne OG vi roper til henne!"
+                    }
+                ]
+            },
+            4: {
+                title: "Nivå 4: Ekspertutfordring!",
+                description: "To eller tre ord skal fylles ut i hver setning",
+                questions: [
+                    {
+                        sentence: "___ løp så fort ___ kunne, men vi klarte likevel å følge ___.",
+                        correct: "Hun, hun, henne",
+                        explanation: "Første og andre ord er 'hun' fordi hun GJØR handlingene - hun løper og hun kan. Tredje ord er 'henne' fordi det skjer noe MED henne - vi følger henne!"
+                    },
+                    {
+                        sentence: "Når ___ kommer til festen, skal vi overraske ___ fordi ___ har bursdag.",
+                        correct: "Hun, henne, hun",
+                        explanation: "Første ord: 'Hun' (hun kommer - gjør noe). Andre ord: 'henne' (vi overrasker henne - skjer med henne). Tredje ord: 'hun' (hun har bursdag - gjør/er noe)!"
+                    },
+                    {
+                        sentence: "___ sa at ___ ville hjelpe oss, så vi ba ___ om å komme tidlig.",
+                        correct: "Hun, hun, henne",
+                        explanation: "Første og andre ord er 'hun' fordi hun GJØR handlingene - hun sier og hun vil hjelpe. Tredje ord er 'henne' fordi vi ber henne om noe!"
+                    },
+                    {
+                        sentence: "Alle så på ___ mens ___ åpnet gaven som vi hadde gitt ___.",
+                        correct: "henne, hun, henne",
+                        explanation: "Første ord: 'henne' (alle ser på henne). Andre ord: 'hun' (hun åpner - gjør noe). Tredje ord: 'henne' (vi ga til henne)!"
+                    },
+                    {
+                        sentence: "___ fortalte ___ at ___ skulle få en overraskelse i morgen.",
+                        correct: "Hun, henne, hun",
+                        explanation: "Første ord: 'Hun' (hun fortalte - hun gjør noe). Andre ord: 'henne' (skjer med henne). Tredje ord: 'hun' (hun som skal få overraskelsen)!"
+                    },
+                    {
+                        sentence: "Mamma ropte på ___ fordi ___ hadde glemt å ringe ___ tilbake.",
+                        correct: "henne, hun, henne",
+                        explanation: "Første ord: 'henne' (roper på henne). Andre ord: 'hun' (hun hadde glemt - gjør noe). Tredje ord: 'henne' (ringe henne tilbake)!"
+                    },
+                    {
+                        sentence: "___ lo så høyt at ___ vekket hele huset, så vi ba ___ om å være stille.",
+                        correct: "Hun, hun, henne",
+                        explanation: "Første og andre ord er 'hun' fordi hun GJØR handlingene - hun ler og hun vekker huset. Tredje ord er 'henne' fordi vi ber henne om noe!"
+                    },
+                    {
+                        sentence: "Selv om ___ ikke kunne komme, sendte ___ en gave til ___ likevel.",
+                        correct: "hun, hun, henne",
+                        explanation: "Første og andre ord er 'hun' fordi hun GJØR/IKKE kan gjøre handlingene. Tredje ord er 'henne' fordi gaven sendes til henne!"
+                    }
+                ]
+            },
+            5: {
+                title: "Nivå 5: Mesterklasse!",
+                description: "De vanskeligste setningene med inntil tre manglende ord",
+                questions: [
+                    {
+                        sentence: "___ spurte om ___ kunne låne boken min, så jeg ga ___ den med en gang.",
+                        correct: "Hun, hun, henne",
+                        explanation: "Første og andre ord er 'hun' fordi hun GJØR handlingene - hun spør og hun kan låne. Tredje ord er 'henne' fordi jeg gir til henne!"
+                    },
+                    {
+                        sentence: "Vi inviterte ___ til kinoen selv om ___ sa at ___ ikke hadde tid.",
+                        correct: "henne, hun, hun",
+                        explanation: "Første ord: 'henne' (vi inviterte henne). Andre og tredje ord: 'hun' fordi hun GJØR/sier handlingene - hun sa og hun har ikke tid!"
+                    },
+                    {
+                        sentence: "___ begynte å gråte da ___ så at vi hadde overrasket ___.",
+                        correct: "Hun, hun, henne",
+                        explanation: "Første og andre ord er 'hun' fordi hun GJØR handlingene - hun gråter og hun ser. Tredje ord er 'henne' fordi vi overrasket henne!"
+                    },
+                    {
+                        sentence: "Læreren roste ___ fordi ___ hadde hjulpet ___ med leksene.",
+                        correct: "henne, hun, henne",
+                        explanation: "Første ord: 'henne' (roste henne). Andre ord: 'hun' (hun hadde hjulpet - gjør noe). Tredje ord: 'henne' (hjulpet henne)!"
+                    },
+                    {
+                        sentence: "___ trodde ikke at ___ kunne vinne, men alle heiet på ___.",
+                        correct: "Hun, hun, henne",
+                        explanation: "Første og andre ord er 'hun' fordi hun GJØR/tenker - hun trodde ikke og hun kunne vinne. Tredje ord er 'henne' fordi alle heier på henne!"
+                    },
+                    {
+                        sentence: "___ smilte stort da ___ så at alle klappet for ___ etter forestillingen.",
+                        correct: "Hun, hun, henne",
+                        explanation: "Første og andre ord er 'hun' fordi hun GJØR handlingene - hun smiler og hun ser. Tredje ord er 'henne' fordi alle klapper for henne!"
+                    },
+                    {
+                        sentence: "Søsteren lovet å hjelpe ___ hvis ___ kunne hjelpe ___ tilbake senere.",
+                        correct: "henne, hun, henne",
+                        explanation: "Første ord: 'henne' (hjelpe henne). Andre ord: 'hun' (hun kunne hjelpe - gjør noe). Tredje ord: 'henne' (hjelpe henne tilbake)!"
+                    }
+                ]
+            }
+        };
+
+        const correctFeedback = [
+            { text: "Fantastisk, Astrid! 🌟✨🎉", emojis: "🎊 🥳 🌈 ⭐ 💫" },
+            { text: "Supert jobbet, Astrid! 🏆🎯", emojis: "🌟 ⚡ 🎉 🥇 ✨" },
+            { text: "Du er en stjerne, Astrid! ⭐💫", emojis: "🌟 🎊 🎈 🎉 💖" },
+            { text: "Helt perfekt, Astrid! 🎯💪", emojis: "🥳 🌈 ⭐ 🎊 🔥" },
+            { text: "Du mestrer dette, Astrid! 👑✨", emojis: "🎉 🌟 💎 ⭐ 🏆" },
+            { text: "Briljant, Astrid! 💡🌟", emojis: "✨ 🎊 🥳 ⚡ 💫" },
+            { text: "Du rocka det, Astrid! 🎸⭐", emojis: "🤘 🎉 🌟 🔥 ✨" }
+        ];
+
+        const incorrectFeedback = [
+            { text: "Ikke gi opp, Astrid! Du klarer det! 💪", subtitle: "Du lærer hele tiden! 🌟" },
+            { text: "Bra forsøk, Astrid! Prøv igjen! 🌈", subtitle: "Du blir bedre for hver gang! ⭐" },
+            { text: "Nesten der, Astrid! Du er på rett vei! 🚀", subtitle: "Alle gjør feil - det er sånn vi lærer! 💫" },
+            { text: "Ikke stress, Astrid! Du har dette! ✨", subtitle: "Øvelse gjør mester! 🏆" },
+            { text: "Bare fortsett, Astrid! Du blir flink! 💖", subtitle: "Hver feil gjør deg klokere! 🧠" },
+            { text: "Du gir ikke opp, Astrid! Det liker jeg! 🔥", subtitle: "Neste gang treffer du blink! 🎯" },
+            { text: "Hodet høyt, Astrid! Du mestrer dette snart! 👑", subtitle: "Du jobber så godt! 💪" }
+        ];
+
+        // Game state
+        let currentLevel = 1;
+        let currentQuestion = 0;
+        let score = 0;
+        let gameCompleted = false;
+
+        function getTotalQuestions() {
+            return Object.values(levels).reduce((total, level) => total + level.questions.length, 0);
+        }
+
+        function getCurrentQuestionNumber() {
+            let questionNum = 0;
+            for (let i = 1; i < currentLevel; i++) {
+                questionNum += levels[i].questions.length;
+            }
+            return questionNum + currentQuestion + 1;
+        }
+
+        function shuffleArray(array) {
+            const shuffled = [...array];
+            for (let i = shuffled.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
+            }
+            return shuffled;
+        }
+
+        function getOptions() {
+            const currentQ = levels[currentLevel].questions[currentQuestion];
+            const blanksCount = (currentQ.sentence.match(/___/g) || []).length;
+            
+            if (blanksCount === 1) {
+                return ['hun', 'henne'];
+            } else if (blanksCount === 2) {
+                return ['hun, henne', 'henne, hun', 'hun, hun', 'henne, henne'];
+            } else if (blanksCount === 3) {
+                return [
+                    'hun, hun, henne',
+                    'henne, hun, henne', 
+                    'hun, henne, hun',
+                    'henne, henne, hun',
+                    'hun, hun, hun',
+                    'henne, henne, henne',
+                    'henne, hun, hun'
+                ];
+            }
+            return ['hun', 'henne'];
+        }
+
+        function updateDisplay() {
+            const levelData = levels[currentLevel];
+            const currentQ = levelData.questions[currentQuestion];
+            
+            document.getElementById('level-title').textContent = levelData.title;
+            document.getElementById('level-description').textContent = levelData.description;
+            document.getElementById('question-counter').textContent = `Spørsmål ${getCurrentQuestionNumber()} av ${getTotalQuestions()}`;
+            document.getElementById('score-display').innerHTML = `⭐ ${score}`;
+            
+            const progressPercent = (getCurrentQuestionNumber() / getTotalQuestions()) * 100;
+            document.getElementById('progress-bar').style.width = `${progressPercent}%`;
+            
+            // Update question text
+            const parts = currentQ.sentence.split('___');
+            let questionHTML = '';
+            for (let i = 0; i < parts.length; i++) {
+                questionHTML += parts[i];
+                if (i < parts.length - 1) {
+                    questionHTML += '<span class="inline-block mx-2 px-4 py-2 bg-yellow-200 rounded-lg border-2 border-dashed border-yellow-400 min-w-[80px] text-center">___</span>';
+                }
+            }
+            document.getElementById('question-text').innerHTML = questionHTML;
+            
+            // Update answer buttons
+            const options = shuffleArray(getOptions());
+            const buttonsContainer = document.getElementById('answer-buttons');
+            buttonsContainer.innerHTML = '';
+            
+            options.forEach(option => {
+                const button = document.createElement('button');
+                button.className = 'bg-gradient-to-r from-blue-400 to-purple-500 hover:from-blue-500 hover:to-purple-600 text-white font-bold py-4 px-6 rounded-xl transition-all duration-200 transform hover:scale-105 shadow-lg text-lg';
+                button.textContent = option;
+                button.onclick = () => handleAnswer(option);
+                buttonsContainer.appendChild(button);
+            });
+            
+            // Hide result section
+            document.getElementById('result-section').classList.add('hidden');
+            document.getElementById('answer-buttons').classList.remove('hidden');
+        }
+
+        function handleAnswer(selectedAnswer) {
+            const currentQ = levels[currentLevel].questions[currentQuestion];
+            const isCorrect = selectedAnswer.toLowerCase() === currentQ.correct.toLowerCase();
+            
+            if (isCorrect) {
+                score++;
+            }
+            
+            showResult(selectedAnswer, isCorrect, currentQ);
+        }
+
+        function showResult(selectedAnswer, isCorrect, currentQ) {
+            document.getElementById('answer-buttons').classList.add('hidden');
+            const resultSection = document.getElementById('result-section');
+            resultSection.classList.remove('hidden');
+            
+            const feedback = isCorrect ? 
+                correctFeedback[Math.floor(Math.random() * correctFeedback.length)] :
+                incorrectFeedback[Math.floor(Math.random() * incorrectFeedback.length)];
+            
+            let resultHTML = '';
+            
+            if (isCorrect) {
+                resultHTML = `
+                    <div class="animate-bounce">
+                        <div class="inline-flex items-center gap-3 px-8 py-4 rounded-xl text-xl font-bold bg-gradient-to-r from-green-400 to-emerald-500 text-white shadow-lg">
+                            ✓ ${feedback.text}
+                        </div>
+                        <div class="text-2xl mt-2">
+                            ${feedback.emojis}
+                        </div>
+                    </div>
+                `;
+            } else {
+                resultHTML = `
+                    <div>
+                        <div class="inline-flex items-center gap-3 px-8 py-4 rounded-xl text-xl font-bold bg-gradient-to-r from-orange-400 to-red-400 text-white shadow-lg">
+                            ❤️ ${feedback.text}
+                        </div>
+                        <div class="text-lg mt-2 text-gray-700">
+                            Riktig svar var: <strong class="text-purple-600">${currentQ.correct}</strong>
+                        </div>
+                        <div class="text-lg mt-1 text-purple-600 font-semibold">
+                            ${feedback.subtitle}
+                        </div>
+                    </div>
+                `;
+            }
+            
+            resultHTML += `
+                <div class="bg-blue-50 border-l-4 border-blue-400 p-4 rounded-lg text-left mt-4">
+                    <p class="text-blue-800">
+                        <strong>Forklaring:</strong> ${currentQ.explanation}
+                    </p>
+                </div>
+                <button onclick="nextQuestion()" class="bg-gradient-to-r from-green-400 to-blue-500 hover:from-green-500 hover:to-blue-600 text-white font-bold py-3 px-8 rounded-xl transition-all duration-200 transform hover:scale-105 shadow-lg mt-4">
+                    ${getNextButtonText()}
+                </button>
+            `;
+            
+            resultSection.innerHTML = resultHTML;
+        }
+
+        function getNextButtonText() {
+            const levelData = levels[currentLevel];
+            if (currentQuestion < levelData.questions.length - 1) {
+                return 'Neste spørsmål';
+            } else if (currentLevel < Object.keys(levels).length) {
+                return 'Neste nivå';
+            } else {
+                return 'Avslutt spill';
+            }
+        }
+
+        function nextQuestion() {
+            const levelData = levels[currentLevel];
+            
+            if (currentQuestion < levelData.questions.length - 1) {
+                currentQuestion++;
+                updateDisplay();
+            } else if (currentLevel < Object.keys(levels).length) {
+                currentLevel++;
+                currentQuestion = 0;
+                updateDisplay();
+            } else {
+                showGameCompleted();
+            }
+        }
+
+        function showGameCompleted() {
+            // Skjul hovedspillet
+            document.querySelector('.max-w-4xl > div:first-child').style.display = 'none';
+            document.querySelector('.max-w-4xl > div:nth-child(2)').style.display = 'none';
+            document.querySelector('.max-w-4xl > div:nth-child(3)').style.display = 'none';
+            document.querySelector('.max-w-4xl > div:nth-child(4)').style.display = 'none';
+            
+            // Vis avslutningsskjermen
+            const gameCompletedDiv = document.getElementById('game-completed');
+            gameCompletedDiv.classList.remove('hidden');
+            gameCompletedDiv.style.display = 'block';
+            
+            const totalQuestions = getTotalQuestions();
+            const percentage = Math.round((score / totalQuestions) * 100);
+            
+            let performanceText = "";
+            let performanceEmoji = "";
+            
+            if (percentage >= 90) {
+                performanceText = "Eksepsjonelt! Du er en ekte norskekspert! 🏆";
+                performanceEmoji = "🥇🌟🎯✨🏆";
+            } else if (percentage >= 75) {
+                performanceText = "Flott jobba! Du har god kontroll på hun/henne! 🎉";
+                performanceEmoji = "🥈⭐🎊💫🔥";
+            } else if (percentage >= 60) {
+                performanceText = "Bra innsats! Du er godt på vei til å mestre dette! 💪";
+                performanceEmoji = "🥉🌟💪🚀⚡";
+            } else {
+                performanceText = "Ikke gi opp! Øvelse gjør mester! 💖";
+                performanceEmoji = "💪🌈⭐💖🔥";
+            }
+            
+            document.getElementById('performance-text').textContent = performanceText;
+            document.getElementById('performance-emoji').textContent = performanceEmoji;
+            document.getElementById('final-score').textContent = score;
+            document.getElementById('final-percentage').textContent = `${percentage}%`;
+        }
+
+        function resetGame() {
+            currentLevel = 1;
+            currentQuestion = 0;
+            score = 0;
+            gameCompleted = false;
+            
+            // Vis hovedspillet igjen
+            document.querySelector('.max-w-4xl > div:first-child').style.display = 'block';
+            document.querySelector('.max-w-4xl > div:nth-child(2)').style.display = 'block';
+            document.querySelector('.max-w-4xl > div:nth-child(3)').style.display = 'block';
+            document.querySelector('.max-w-4xl > div:nth-child(4)').style.display = 'block';
+            
+            // Skjul avslutningsskjermen
+            document.getElementById('game-completed').classList.add('hidden');
+            document.getElementById('game-completed').style.display = 'none';
+            
+            updateDisplay();
+        }
+
+        // Initialize game
+        document.getElementById('restart-button').onclick = resetGame;
+        updateDisplay();
+    </script>
+</body>
+</html>
